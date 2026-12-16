@@ -14,7 +14,7 @@ from pathlib import Path
 
 # ---- Einstellungen -------------------------------------------------------
 FIRST = date(2026, 11, 15)          # erster Termin (Sonntag)
-UNTIL = date(2027, 1, 31)           # letzter Tag, bis zu dem Termine erzeugt werden
+UNTIL = date(2027, 2, 28)           # letzter Tag, bis zu dem Termine erzeugt werden
 EVERY_DAYS = 14                     # vierzehntägig
 START, END = "180000", "190000"     # 18:00 bis 19:00 Uhr, Ortszeit Köln
 
@@ -27,7 +27,7 @@ DESCRIPTION = (
 
 # Abgesagte Termine: Datum -> kurzer Hinweis (erscheint auf der Website)
 CANCELLED = {
-    # date(2026, 12, 27): "Pause zwischen den Jahren",
+    date(2026, 12, 27): "Pause zwischen den Jahren",
 }
 
 # Zusätzliche Termine außerhalb des Rhythmus
