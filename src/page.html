@@ -137,11 +137,17 @@ a.term { color: inherit; text-decoration-style: dotted; text-decoration-color: v
 .dates .why { grid-column: 1 / -1; font-family: var(--body); font-style: italic; color: var(--ink-muted); font-size: var(--step--1); }
 .dates li.off .day { text-decoration: line-through; text-decoration-color: var(--cancelled); color: var(--ink-muted); font-weight: 400; }
 .dates li.off .time { color: var(--cancelled); font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; }
-.dates li.special .time { color: var(--dusk); font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; }
-.dates a.why { color: inherit; }
 .dates li.is-next .day::after { content: attr(data-next); margin-left: 0.6rem; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--dusk); white-space: nowrap; }
 
 @media (max-width: 30rem) { .dates li.is-next .day::after { display: block; margin-left: 0; } }
+
+.also { margin-top: 1rem; max-width: 46rem; display: flex; flex-direction: column; gap: 0.9rem; }
+.also h3 { font-size: var(--step--1); font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--dusk); }
+.events { list-style: none; margin: 0; padding: 0; max-width: 46rem; border-top: 2px solid var(--ink); }
+.events li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0.15rem 1rem; align-items: baseline; padding: 0.7rem 0; border-bottom: 1px solid var(--hairline); font-family: var(--display); font-variant-numeric: tabular-nums; }
+.events .name { font-weight: 600; min-width: 0; color: inherit; }
+.events .when { color: var(--ink-muted); font-size: var(--step--1); white-space: nowrap; }
+.events .where { grid-column: 1 / -1; font-family: var(--body); font-style: italic; color: var(--ink-muted); font-size: var(--step--1); }
 
 .actions { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center; }
 .btn { font-family: var(--display); font-size: var(--step--1); font-weight: 700; letter-spacing: 0.03em; padding: 0.7rem 1.1rem; border: 1.5px solid var(--ink); background: var(--ink); color: var(--ink-inverse); text-decoration: none; cursor: pointer; }
@@ -237,6 +243,12 @@ footer p { margin: 0; max-width: var(--measure); }
     <ul class="dates" id="dates" aria-live="polite"></ul>
     <p class="note" id="dates-empty" hidden><span data-l="de">Zurzeit sind keine Termine eingetragen. Neue Termine erscheinen hier und im Kalender.</span><span data-l="en" lang="en">No dates are listed at the moment. New dates will appear here and in the calendar.</span></p>
     <p class="note"><span data-l="de">Absagen stehen zuerst hier und in der Signal-Gruppe. Abonnierte Kalender aktualisieren sich oft erst nach einigen Stunden.</span><span data-l="en" lang="en">Cancellations appear here and in the Signal group first. Subscribed calendars often take a few hours to update.</span></p>
+
+    <div class="also" id="veranstaltungen" hidden>
+      <h3><span data-l="de">Retreats und Veranstaltungen der Linie</span><span data-l="en" lang="en">Retreats and events of the lineage</span></h3>
+      <ul class="events" id="events" aria-live="polite"></ul>
+      <p class="note"><span data-l="de">Mehrtägig und an anderen Orten; das Sitzen in Köln läuft daneben weiter. Alle weiteren Veranstaltungen stehen im <a href="https://aroterlineage.org/de/events/">Veranstaltungskalender der Linie</a>.</span><span data-l="en" lang="en">Several days long and held elsewhere; the sitting in Cologne carries on alongside. Every other event is listed in the <a href="https://aroterlineage.org/en/events/">lineage’s events calendar</a>.</span></p>
+    </div>
   </section>
 
   <section id="dabei">
@@ -560,34 +572,45 @@ function fmtTime(e) {
 
 function render() {
   const today = todayInCologne();
-  const upcoming = events.filter((e) => e.ymd >= today).slice(0, CONFIG.maxDates);
-  const next = upcoming.find((e) => !e.off && !e.allday); // der Hinweis oben meint das Sitzen
+  const upcoming = events.filter((e) => e.ymd >= today && !e.allday).slice(0, CONFIG.maxDates);
+  const next = upcoming.find((e) => !e.off);
   const list = document.getElementById("dates");
   list.textContent = "";
   for (const e of upcoming) {
     const li = document.createElement("li");
-    const day = document.createElement("span"); day.className = "day";
-    day.textContent = e.allday ? fmtSpan(e) : fmtDay(e.ymd);
+    const day = document.createElement("span"); day.className = "day"; day.textContent = fmtDay(e.ymd);
     const time = document.createElement("span"); time.className = "time";
     if (e.off) { li.className = "off"; time.textContent = lang === "en" ? "Cancelled" : "Fällt aus"; }
-    else if (e.allday) { li.className = "special"; time.textContent = "Retreat"; }
     else { time.textContent = fmtTime(e); }
     if (e === next) { li.className = "is-next"; day.dataset.next = lang === "en" ? "Next" : "Nächster Termin"; }
     li.append(day, time);
     if (e.off && e.comment) { const why = document.createElement("span"); why.className = "why"; why.textContent = e.comment; li.append(why); }
-    if (!e.off && e.allday) {
-      const what = document.createElement(e.url ? "a" : "span");
-      what.className = "why";
-      if (e.url) { what.href = e.url; what.rel = "noopener"; }
-      what.textContent = [title(e), place(e)].filter(Boolean).join(" · ");
-      li.append(what);
-    }
     list.append(li);
   }
   document.getElementById("dates-empty").hidden = upcoming.length > 0;
   list.hidden = upcoming.length === 0;
   document.getElementById("next").hidden = !next;
   if (next) document.getElementById("next-when").textContent = fmtDay(next.ymd) + " · " + fmtTime(next);
+  renderEvents(today);
+}
+
+function renderEvents(today) {
+  const coming = events.filter((e) => e.allday && !e.off && lastYmd(e) >= today);
+  const list = document.getElementById("events");
+  list.textContent = "";
+  for (const e of coming) {
+    const li = document.createElement("li");
+    const name = document.createElement(e.url ? "a" : "span");
+    name.className = "name";
+    if (e.url) { name.href = e.url; name.rel = "noopener"; }
+    name.textContent = title(e);
+    const when = document.createElement("span"); when.className = "when"; when.textContent = fmtSpan(e);
+    li.append(name, when);
+    const where = place(e);
+    if (where) { const w = document.createElement("span"); w.className = "where"; w.textContent = where; li.append(w); }
+    list.append(li);
+  }
+  document.getElementById("veranstaltungen").hidden = coming.length === 0;
 }
 
 function setLang(l) {

@@ -29,9 +29,12 @@ Kalenderprogrammen stehen.
 
 Mehrtägige Veranstaltungen (Retreats) stehen in `make_ics.py` unter `SPECIAL`,
 mit Titel, Ort, Beschreibung und Link; `end` ist der letzte Tag, einschließlich.
-Sie erscheinen als Ganztagstermine, auf der Website mit der Marke „Retreat“ und
-einem Link zur Linie, und zählen nicht als Sitzung: der Hinweis „Nächster
-Termin“ oben auf der Seite meint weiter das Sitzen in Köln.
+Sie erscheinen als Ganztagstermine und stehen auf der Website in einem eigenen
+Block unter der Terminliste („Retreats und Veranstaltungen der Linie“), mit Name,
+Zeitraum, Ort und Link. In der Terminliste selbst stehen nur die Kölner
+Sitzungen, und der Hinweis „Nächster Termin“ oben auf der Seite meint weiter das
+Sitzen in Köln. Der Block erscheint nur, solange eine Veranstaltung bevorsteht;
+sie bleibt bis zu ihrem letzten Tag stehen.
 
 `place_de`, `place_en` und `summary_en` sind nur für die Website und stehen als
 `X-`Felder im Kalender, die Kalenderprogramme übergehen. Die Ortsangabe der
