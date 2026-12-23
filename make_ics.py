@@ -43,8 +43,8 @@ SPECIAL = [
         "uid": "20270801-sommer-retreat",
         "start": date(2027, 8, 1),
         "end": date(2027, 8, 7),
-        "summary": "Sommer-Retreat der Aro gTér-Linie",
-        "summary_en": "Summer retreat of the Aro gTér Lineage",
+        "summary": "Sommer-Retreat",
+        "summary_en": "Summer Retreat",
         "location": "Naturpark Hohe Wand, Österreich",
         # So steht der Ort auf der Website, statt der Anschrift des Hauses
         "place_de": "in den Bergen des Naturparks Hohe Wand",
