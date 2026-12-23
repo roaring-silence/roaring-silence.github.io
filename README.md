@@ -25,6 +25,14 @@ Website liest sie, und Teilnehmende abonnieren sie.
 Termine nie löschen, immer absagen. Gelöschte Termine bleiben in manchen
 Kalenderprogrammen stehen.
 
+## Veranstaltung der Linie eintragen
+
+Mehrtägige Veranstaltungen (Retreats) stehen in `make_ics.py` unter `SPECIAL`,
+mit Titel, Ort, Beschreibung und Link; `end` ist der letzte Tag, einschließlich.
+Sie erscheinen als Ganztagstermine, auf der Website mit der Marke „Retreat“ und
+einem Link zur Linie, und zählen nicht als Sitzung: der Hinweis „Nächster
+Termin“ oben auf der Seite meint weiter das Sitzen in Köln.
+
 ## Vor der Veröffentlichung eintragen
 
 In `src/page.html`, Block `CONFIG` am Anfang des Skripts:

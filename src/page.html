@@ -137,6 +137,8 @@ a.term { color: inherit; text-decoration-style: dotted; text-decoration-color: v
 .dates .why { grid-column: 1 / -1; font-family: var(--body); font-style: italic; color: var(--ink-muted); font-size: var(--step--1); }
 .dates li.off .day { text-decoration: line-through; text-decoration-color: var(--cancelled); color: var(--ink-muted); font-weight: 400; }
 .dates li.off .time { color: var(--cancelled); font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; }
+.dates li.special .time { color: var(--dusk); font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; }
+.dates a.why { color: inherit; }
 .dates li.is-next .day::after { content: attr(data-next); margin-left: 0.6rem; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--dusk); white-space: nowrap; }
 
 @media (max-width: 30rem) { .dates li.is-next .day::after { display: block; margin-left: 0; } }
@@ -488,9 +490,12 @@ function parseICS(text) {
     else if (key === "SUMMARY") ev.summary = val;
     else if (key === "STATUS") ev.status = val.toUpperCase();
     else if (key === "COMMENT") ev.comment = val;
+    else if (key === "LOCATION") ev.location = val;
+    else if (key === "URL") ev.url = val;
   }
   for (const e of out) {
     e.ymd = e.start.slice(0, 8);
+    e.allday = !/T/.test(e.start);
     e.off = e.status === "CANCELLED" || /^(fällt aus|abgesagt|cancelled)/i.test(e.summary || "");
   }
   return out.sort((a, b) => a.start.localeCompare(b.start));
@@ -515,6 +520,26 @@ function fmtDay(ymd) {
 function clock(t) { // "YYYYMMDDTHHMMSS" -> [h, m]
   const m = /T(\d\d)(\d\d)/.exec(t || ""); return m ? [+m[1], +m[2]] : null;
 }
+function lastYmd(e) { // DTEND ist bei Ganztagsterminen der Tag danach
+  if (!e.allday || !e.end) return e.ymd;
+  const d = new Date(Date.UTC(+e.end.slice(0, 4), +e.end.slice(4, 6) - 1, +e.end.slice(6, 8) - 1));
+  return d.toISOString().slice(0, 10).replace(/-/g, "");
+}
+function fmtSpan(e) { // "1.–7. August 2027"
+  const a = e.ymd, b = lastYmd(e);
+  if (a === b) return fmtDay(a);
+  const loc = lang === "en" ? "en-GB" : "de-DE";
+  const month = (y) => new Intl.DateTimeFormat(loc, { month: "long", timeZone: "UTC" })
+    .format(new Date(Date.UTC(+y.slice(0, 4), +y.slice(4, 6) - 1, +y.slice(6, 8))));
+  const day = (y) => +y.slice(6, 8) + (lang === "en" ? "" : ".");
+  return a.slice(0, 6) === b.slice(0, 6)
+    ? `${day(a)}–${day(b)} ${month(b)} ${b.slice(0, 4)}`
+    : `${day(a)} ${month(a)} – ${day(b)} ${month(b)} ${b.slice(0, 4)}`;
+}
+function place(e) { // Haus und Land, die Straße steht im Kalendereintrag
+  const parts = (e.location || "").split(",").map((x) => x.trim()).filter(Boolean);
+  return parts.length > 1 ? parts[0] + ", " + parts[parts.length - 1] : parts[0] || "";
+}
 function fmtTime(e) {
   const a = clock(e.start), b = clock(e.end); if (!a) return "";
   if (lang === "en") {
@@ -528,18 +553,27 @@ function fmtTime(e) {
 function render() {
   const today = todayInCologne();
   const upcoming = events.filter((e) => e.ymd >= today).slice(0, CONFIG.maxDates);
-  const next = upcoming.find((e) => !e.off);
+  const next = upcoming.find((e) => !e.off && !e.allday); // der Hinweis oben meint das Sitzen
   const list = document.getElementById("dates");
   list.textContent = "";
   for (const e of upcoming) {
     const li = document.createElement("li");
-    const day = document.createElement("span"); day.className = "day"; day.textContent = fmtDay(e.ymd);
+    const day = document.createElement("span"); day.className = "day";
+    day.textContent = e.allday ? fmtSpan(e) : fmtDay(e.ymd);
     const time = document.createElement("span"); time.className = "time";
     if (e.off) { li.className = "off"; time.textContent = lang === "en" ? "Cancelled" : "Fällt aus"; }
+    else if (e.allday) { li.className = "special"; time.textContent = "Retreat"; }
     else { time.textContent = fmtTime(e); }
     if (e === next) { li.className = "is-next"; day.dataset.next = lang === "en" ? "Next" : "Nächster Termin"; }
     li.append(day, time);
     if (e.off && e.comment) { const why = document.createElement("span"); why.className = "why"; why.textContent = e.comment; li.append(why); }
+    if (!e.off && e.allday) {
+      const what = document.createElement(e.url ? "a" : "span");
+      what.className = "why";
+      if (e.url) { what.href = e.url; what.rel = "noopener"; }
+      what.textContent = [e.summary, place(e)].filter(Boolean).join(" · ");
+      li.append(what);
+    }
     list.append(li);
   }
   document.getElementById("dates-empty").hidden = upcoming.length > 0;

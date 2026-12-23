@@ -35,6 +35,26 @@ EXTRA = [
     # date(2027, 1, 17),
 ]
 
+# Veranstaltungen der Linie: ganztägig, mit eigenem Titel und Ort. Sie stehen
+# im Kalender und auf der Website, zählen aber nicht als Sitzung der Kölner
+# Gruppe. "end" ist der letzte Tag, einschließlich.
+SPECIAL = [
+    {
+        "uid": "20270801-sommer-retreat",
+        "start": date(2027, 8, 1),
+        "end": date(2027, 8, 7),
+        "summary": "Sommer-Retreat der Aro gTér-Linie",
+        "location": "BergZendo Hohe Wand, Am Almfrieden 87, 2724 Hohe Wand, Österreich",
+        "description": (
+            "Retreat der Linie mit Déwang Pamo und Trak'thung Dorje, auf Deutsch und "
+            "Englisch. Die Nachmittage sind dem sKu mNyé gewidmet. Familien mit Kindern "
+            "sind willkommen. Die Kosten werden Anfang 2027 festgelegt. "
+            "Auskunft: arogter.meditation@googlemail.com"
+        ),
+        "url": "https://aroterlineage.org/de/events/sommer-retreat-8/",
+    },
+]
+
 # Termine vorübergehend ausgelassen (ohne offizielle Absage): erscheinen
 # gar nicht erst, weder im Kalender noch auf der Website.
 SKIP = set((
@@ -120,14 +140,35 @@ def main():
         if off and CANCELLED[d]:
             lines.append("COMMENT:" + esc(CANCELLED[d]))
         lines.append("END:VEVENT")
+
+    for ev in SPECIAL:
+        lines += [
+            "BEGIN:VEVENT",
+            f"UID:{ev['uid']}@roaring-silence-koeln",
+            f"DTSTAMP:{stamp}",
+            f"DTSTART;VALUE=DATE:{ev['start'].strftime('%Y%m%d')}",
+            f"DTEND;VALUE=DATE:{(ev['end'] + timedelta(days=1)).strftime('%Y%m%d')}",
+            "SUMMARY:" + esc(ev["summary"]),
+            "LOCATION:" + esc(ev["location"]),
+            "DESCRIPTION:" + esc(ev["description"]),
+            "URL:" + ev["url"],
+            "STATUS:CONFIRMED",
+            "SEQUENCE:0",
+            "END:VEVENT",
+        ]
+
     lines.append("END:VCALENDAR")
 
     out = Path(__file__).parent / "site" / "roaring-silence.ics"
     out.write_bytes(("\r\n".join(fold(l) for l in lines) + "\r\n").encode("utf-8"))
     n = len(all_dates())
-    print(f"{out.name}: {n} Termine, davon {len(CANCELLED)} abgesagt")
+    print(f"{out.name}: {n} Termine, davon {len(CANCELLED)} abgesagt, "
+          f"dazu {len(SPECIAL)} Veranstaltung(en) der Linie")
     for d in all_dates():
         print("  ", d.strftime("%a %d.%m.%Y"), "(abgesagt)" if d in CANCELLED else "")
+    for ev in SPECIAL:
+        print("  ", ev["start"].strftime("%d.%m.%Y"), "-", ev["end"].strftime("%d.%m.%Y"),
+              ev["summary"])
 
 
 if __name__ == "__main__":
