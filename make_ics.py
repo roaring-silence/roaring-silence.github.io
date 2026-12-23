@@ -44,7 +44,11 @@ SPECIAL = [
         "start": date(2027, 8, 1),
         "end": date(2027, 8, 7),
         "summary": "Sommer-Retreat der Aro gTér-Linie",
-        "location": "BergZendo Hohe Wand, Am Almfrieden 87, 2724 Hohe Wand, Österreich",
+        "summary_en": "Summer retreat of the Aro gTér Lineage",
+        "location": "Naturpark Hohe Wand, Österreich",
+        # So steht der Ort auf der Website, statt der Anschrift des Hauses
+        "place_de": "in den Bergen des Naturparks Hohe Wand",
+        "place_en": "in the mountains of Naturpark Hohe Wand",
         "description": (
             "Retreat der Linie mit Déwang Pamo und Trak'thung Dorje, auf Deutsch und "
             "Englisch. Die Nachmittage sind dem sKu mNyé gewidmet. Familien mit Kindern "
@@ -154,8 +158,14 @@ def main():
             "URL:" + ev["url"],
             "STATUS:CONFIRMED",
             "SEQUENCE:0",
-            "END:VEVENT",
         ]
+        # Eigene Felder nur für die Website; Kalenderprogramme übergehen sie.
+        for key, field in (("X-SUMMARY-EN", "summary_en"),
+                           ("X-PLACE-DE", "place_de"),
+                           ("X-PLACE-EN", "place_en")):
+            if ev.get(field):
+                lines.append(key + ":" + esc(ev[field]))
+        lines.append("END:VEVENT")
 
     lines.append("END:VCALENDAR")
 

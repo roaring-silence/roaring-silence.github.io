@@ -492,6 +492,9 @@ function parseICS(text) {
     else if (key === "COMMENT") ev.comment = val;
     else if (key === "LOCATION") ev.location = val;
     else if (key === "URL") ev.url = val;
+    else if (key === "X-SUMMARY-EN") ev.summaryEn = val;
+    else if (key === "X-PLACE-DE") ev.placeDe = val;
+    else if (key === "X-PLACE-EN") ev.placeEn = val;
   }
   for (const e of out) {
     e.ymd = e.start.slice(0, 8);
@@ -536,9 +539,14 @@ function fmtSpan(e) { // "1.–7. August 2027"
     ? `${day(a)}–${day(b)} ${month(b)} ${b.slice(0, 4)}`
     : `${day(a)} ${month(a)} – ${day(b)} ${month(b)} ${b.slice(0, 4)}`;
 }
-function place(e) { // Haus und Land, die Straße steht im Kalendereintrag
+function place(e) { // eigene Ortsangabe, sonst der Ort aus dem Kalendereintrag
+  const given = lang === "en" ? e.placeEn : e.placeDe;
+  if (given) return given;
   const parts = (e.location || "").split(",").map((x) => x.trim()).filter(Boolean);
   return parts.length > 1 ? parts[0] + ", " + parts[parts.length - 1] : parts[0] || "";
+}
+function title(e) {
+  return (lang === "en" && e.summaryEn) || e.summary || "";
 }
 function fmtTime(e) {
   const a = clock(e.start), b = clock(e.end); if (!a) return "";
@@ -571,7 +579,7 @@ function render() {
       const what = document.createElement(e.url ? "a" : "span");
       what.className = "why";
       if (e.url) { what.href = e.url; what.rel = "noopener"; }
-      what.textContent = [e.summary, place(e)].filter(Boolean).join(" · ");
+      what.textContent = [title(e), place(e)].filter(Boolean).join(" · ");
       li.append(what);
     }
     list.append(li);

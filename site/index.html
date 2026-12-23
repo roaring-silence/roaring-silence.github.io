@@ -539,7 +539,7 @@ END:STANDARD
 END:VTIMEZONE
 BEGIN:VEVENT
 UID:20261115@roaring-silence-koeln
-DTSTAMP:20261223T103423Z
+DTSTAMP:20261223T104335Z
 DTSTART;TZID=Europe/Berlin:20261115T180000
 DTEND;TZID=Europe/Berlin:20261115T190000
 SUMMARY:Roaring Silence · Stilles Sitzen und yogischer Gesang
@@ -551,7 +551,7 @@ SEQUENCE:0
 END:VEVENT
 BEGIN:VEVENT
 UID:20261129@roaring-silence-koeln
-DTSTAMP:20261223T103423Z
+DTSTAMP:20261223T104335Z
 DTSTART;TZID=Europe/Berlin:20261129T180000
 DTEND;TZID=Europe/Berlin:20261129T190000
 SUMMARY:Roaring Silence · Stilles Sitzen und yogischer Gesang
@@ -563,7 +563,7 @@ SEQUENCE:0
 END:VEVENT
 BEGIN:VEVENT
 UID:20261213@roaring-silence-koeln
-DTSTAMP:20261223T103423Z
+DTSTAMP:20261223T104335Z
 DTSTART;TZID=Europe/Berlin:20261213T180000
 DTEND;TZID=Europe/Berlin:20261213T190000
 SUMMARY:Roaring Silence · Stilles Sitzen und yogischer Gesang
@@ -575,7 +575,7 @@ SEQUENCE:0
 END:VEVENT
 BEGIN:VEVENT
 UID:20261227@roaring-silence-koeln
-DTSTAMP:20261223T103423Z
+DTSTAMP:20261223T104335Z
 DTSTART;TZID=Europe/Berlin:20261227T180000
 DTEND;TZID=Europe/Berlin:20261227T190000
 SUMMARY:Fällt aus: Roaring Silence · Stilles Sitzen und yogischer Gesang
@@ -588,7 +588,7 @@ COMMENT:Pause zwischen den Jahren
 END:VEVENT
 BEGIN:VEVENT
 UID:20270110@roaring-silence-koeln
-DTSTAMP:20261223T103423Z
+DTSTAMP:20261223T104335Z
 DTSTART;TZID=Europe/Berlin:20270110T180000
 DTEND;TZID=Europe/Berlin:20270110T190000
 SUMMARY:Roaring Silence · Stilles Sitzen und yogischer Gesang
@@ -600,7 +600,7 @@ SEQUENCE:0
 END:VEVENT
 BEGIN:VEVENT
 UID:20270124@roaring-silence-koeln
-DTSTAMP:20261223T103423Z
+DTSTAMP:20261223T104335Z
 DTSTART;TZID=Europe/Berlin:20270124T180000
 DTEND;TZID=Europe/Berlin:20270124T190000
 SUMMARY:Roaring Silence · Stilles Sitzen und yogischer Gesang
@@ -612,7 +612,7 @@ SEQUENCE:0
 END:VEVENT
 BEGIN:VEVENT
 UID:20270207@roaring-silence-koeln
-DTSTAMP:20261223T103423Z
+DTSTAMP:20261223T104335Z
 DTSTART;TZID=Europe/Berlin:20270207T180000
 DTEND;TZID=Europe/Berlin:20270207T190000
 SUMMARY:Roaring Silence · Stilles Sitzen und yogischer Gesang
@@ -624,7 +624,7 @@ SEQUENCE:0
 END:VEVENT
 BEGIN:VEVENT
 UID:20270221@roaring-silence-koeln
-DTSTAMP:20261223T103423Z
+DTSTAMP:20261223T104335Z
 DTSTART;TZID=Europe/Berlin:20270221T180000
 DTEND;TZID=Europe/Berlin:20270221T190000
 SUMMARY:Roaring Silence · Stilles Sitzen und yogischer Gesang
@@ -636,12 +636,11 @@ SEQUENCE:0
 END:VEVENT
 BEGIN:VEVENT
 UID:20270801-sommer-retreat@roaring-silence-koeln
-DTSTAMP:20261223T103423Z
+DTSTAMP:20261223T104335Z
 DTSTART;VALUE=DATE:20270801
 DTEND;VALUE=DATE:20270808
 SUMMARY:Sommer-Retreat der Aro gTér-Linie
-LOCATION:BergZendo Hohe Wand\, Am Almfrieden 87\, 2724 Hohe Wand\, Österre
- ich
+LOCATION:Naturpark Hohe Wand\, Österreich
 DESCRIPTION:Retreat der Linie mit Déwang Pamo und Trak'thung Dorje\, auf D
  eutsch und Englisch. Die Nachmittage sind dem sKu mNyé gewidmet. Familien
   mit Kindern sind willkommen. Die Kosten werden Anfang 2027 festgelegt. Au
@@ -649,6 +648,9 @@ DESCRIPTION:Retreat der Linie mit Déwang Pamo und Trak'thung Dorje\, auf D
 URL:https://aroterlineage.org/de/events/sommer-retreat-8/
 STATUS:CONFIRMED
 SEQUENCE:0
+X-SUMMARY-EN:Summer retreat of the Aro gTér Lineage
+X-PLACE-DE:in den Bergen des Naturparks Hohe Wand
+X-PLACE-EN:in the mountains of Naturpark Hohe Wand
 END:VEVENT
 END:VCALENDAR
 </script>
@@ -685,6 +687,9 @@ function parseICS(text) {
     else if (key === "COMMENT") ev.comment = val;
     else if (key === "LOCATION") ev.location = val;
     else if (key === "URL") ev.url = val;
+    else if (key === "X-SUMMARY-EN") ev.summaryEn = val;
+    else if (key === "X-PLACE-DE") ev.placeDe = val;
+    else if (key === "X-PLACE-EN") ev.placeEn = val;
   }
   for (const e of out) {
     e.ymd = e.start.slice(0, 8);
@@ -729,9 +734,14 @@ function fmtSpan(e) { // "1.–7. August 2027"
     ? `${day(a)}–${day(b)} ${month(b)} ${b.slice(0, 4)}`
     : `${day(a)} ${month(a)} – ${day(b)} ${month(b)} ${b.slice(0, 4)}`;
 }
-function place(e) { // Haus und Land, die Straße steht im Kalendereintrag
+function place(e) { // eigene Ortsangabe, sonst der Ort aus dem Kalendereintrag
+  const given = lang === "en" ? e.placeEn : e.placeDe;
+  if (given) return given;
   const parts = (e.location || "").split(",").map((x) => x.trim()).filter(Boolean);
   return parts.length > 1 ? parts[0] + ", " + parts[parts.length - 1] : parts[0] || "";
+}
+function title(e) {
+  return (lang === "en" && e.summaryEn) || e.summary || "";
 }
 function fmtTime(e) {
   const a = clock(e.start), b = clock(e.end); if (!a) return "";
@@ -764,7 +774,7 @@ function render() {
       const what = document.createElement(e.url ? "a" : "span");
       what.className = "why";
       if (e.url) { what.href = e.url; what.rel = "noopener"; }
-      what.textContent = [e.summary, place(e)].filter(Boolean).join(" · ");
+      what.textContent = [title(e), place(e)].filter(Boolean).join(" · ");
       li.append(what);
     }
     list.append(li);

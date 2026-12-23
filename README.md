@@ -33,6 +33,11 @@ Sie erscheinen als Ganztagstermine, auf der Website mit der Marke „Retreat“ 
 einem Link zur Linie, und zählen nicht als Sitzung: der Hinweis „Nächster
 Termin“ oben auf der Seite meint weiter das Sitzen in Köln.
 
+`place_de`, `place_en` und `summary_en` sind nur für die Website und stehen als
+`X-`Felder im Kalender, die Kalenderprogramme übergehen. Die Ortsangabe der
+Website steht in `place_de`/`place_en`, die Anschrift fürs Kalenderprogramm in
+`location`.
+
 ## Vor der Veröffentlichung eintragen
 
 In `src/page.html`, Block `CONFIG` am Anfang des Skripts:
