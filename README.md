@@ -31,7 +31,7 @@ Mehrtägige Veranstaltungen (Retreats) stehen in `make_ics.py` unter `SPECIAL`,
 mit Titel, Ort, Beschreibung und Link; `end` ist der letzte Tag, einschließlich.
 Sie erscheinen als Ganztagstermine und stehen auf der Website in einem eigenen
 Block unter der Terminliste („Retreats“), mit Name,
-Zeitraum, Ort und Link. In der Terminliste selbst stehen nur die Kölner
+Zeitraum, Ort und Link zur Linie. In der Terminliste selbst stehen nur die Kölner
 Sitzungen, und der Hinweis „Nächster Termin“ oben auf der Seite meint weiter das
 Sitzen in Köln. Der Block erscheint nur, solange eine Veranstaltung bevorsteht;
 sie bleibt bis zu ihrem letzten Tag stehen.
